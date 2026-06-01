@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="main.js"></script>
+  <title>Трекер расходов</title>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>Трекер расходов</h1>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="summary" aria-label="Финансовая сводка">
+      <div class="container summary__grid">
+        <article class="summary-card summary-card--balance">
+          <h2>Баланс</h2>
+          <p id="balanceValue">0 ₽</p>
+        </article>
+
+        <article class="summary-card summary-card--income">
+          <h2>Доходы</h2>
+          <p id="incomeValue">0 ₽</p>
+        </article>
+
+        <article class="summary-card summary-card--expense">
+          <h2>Расходы</h2>
+          <p id="expenseValue">0 ₽</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="operation">
+      <div class="container">
+        <h2>Новая операция</h2>
+
+        <form class="operation-form" id="operationForm">
+          <div class="form-field">
+            <label for="titleInput">Название</label>
+            <input
+              type="text"
+              id="titleInput"
+              name="title"
+              placeholder="Например: кофе"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="amountInput">Сумма</label>
+            <input
+              type="number"
+              id="amountInput"
+              name="amount"
+              min="1"
+              step="1"
+              placeholder="250"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="typeSelect">Тип</label>
+            <select id="typeSelect" name="type" required>
+              <option value="income">Доход</option>
+              <option value="expense">Расход</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="categorySelect">Категория</label>
+            <select id="categorySelect" name="category" required>
+              <option value="salary">Зарплата</option>
+              <option value="food">Еда</option>
+              <option value="transport">Транспорт</option>
+              <option value="entertainment">Развлечения</option>
+              <option value="health">Здоровье</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="dateInput">Дата</label>
+            <input type="date" id="dateInput" name="date">
+          </div>
+
+          <button type="submit" class="button button--primary" id="submit-btn">Добавить</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="transactions">
+      <div class="container">
+        <div class="transactions__header">
+          <h2>Операции</h2>
+
+          <div class="transactions__controls">
+            <label for="typeFilter">Тип</label>
+            <select id="typeFilter" name="typeFilter">
+              <option value="all">Все</option>
+              <option value="income">Доходы</option>
+              <option value="expense">Расходы</option>
+            </select>
+
+            <label for="categoryFilter">Категория</label>
+            <select id="categoryFilter" name="categoryFilter">
+              <option value="all">Все категории</option>
+              <option value="salary">Зарплата</option>
+              <option value="food">Еда</option>
+              <option value="transport">Транспорт</option>
+              <option value="entertainment">Развлечения</option>
+              <option value="health">Здоровье</option>
+              <option value="other">Другое</option>
+            </select>
+
+            <label for="sortSelect">Сортировка</label>
+            <select id="sortSelect" name="sort">
+              <option value="newest">Сначала новые</option>
+              <option value="oldest">Сначала старые</option>
+              <option value="amountAsc">Сумма по возрастанию</option>
+              <option value="amountDesc">Сумма по убыванию</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="transactions-list" id="transactionsList"></ul>
+
+        <p class="empty-state" id="emptyState">Операций пока нет</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="transactionTemplate">
+    <li class="transaction" data-id>
+      <div class="transaction__content">
+        <h3 class="transaction__title"></h3>
+        <p class="transaction__meta">
+          <span class="transaction__category"></span>
+          <span class="transaction__date"></span>
+        </p>
+      </div>
+
+      <strong class="transaction__amount"></strong>
+
+      <div class="transaction__actions">
+        <button type="button" class="button button--edit">Изменить</button>
+        <button type="button" class="button button--delete">Удалить</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="editModalTemplate">
+    <div class="edit-modal-overlay">
+      <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="edit-modal__header">
+          <h2 id="editModalTitle">Изменить операцию</h2>
+          <button type="button" class="edit-modal__close" data-modal-close aria-label="Закрыть">×</button>
+        </div>
+
+        <form class="edit-modal__form" id="editOperationForm">
+          <div class="form-field">
+            <label for="editTitleInput">Название</label>
+            <input
+              type="text"
+              id="editTitleInput"
+              name="title"
+              placeholder="Например: кофе"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="editAmountInput">Сумма</label>
+            <input
+              type="number"
+              id="editAmountInput"
+              name="amount"
+              min="1"
+              step="1"
+              placeholder="250"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="editTypeSelect">Тип</label>
+            <select id="editTypeSelect" name="type" required>
+              <option value="income">Доход</option>
+              <option value="expense">Расход</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="editCategorySelect">Категория</label>
+            <select id="editCategorySelect" name="category" required>
+              <option value="salary">Зарплата</option>
+              <option value="food">Еда</option>
+              <option value="transport">Транспорт</option>
+              <option value="entertainment">Развлечения</option>
+              <option value="health">Здоровье</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="editDateInput">Дата</label>
+            <input type="date" id="editDateInput" name="date">
+          </div>
+
+          <div class="edit-modal__actions">
+            <button type="button" class="button button--secondary" data-modal-close>Отмена</button>
+            <button type="submit" class="button button--primary" data-modal-save>Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
